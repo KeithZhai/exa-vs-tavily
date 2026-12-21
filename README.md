@@ -1,2 +1,63 @@
-# exa-vs-tavily
-Exa vs Tavily (2026): a side-by-side of the two search APIs for AI agents, and which fits which agent, from their own docs. Author works at TinyFish.
+# Exa vs Tavily (2026): which search API fits your agent?
+
+Exa and Tavily both give an AI agent web search with page content, an MCP server and SDKs, so for many agents either works. The practical differences are in shape. Exa returns up to 100 results per call (Tavily up to 20) and lets you choose text, highlights or a summary per result, plus result categories such as company, news and people. Tavily returns results with optional raw page content and an optional generated answer in the same call, with topic modes for general, news and finance. Pick Exa when your agent needs many results or entity-style categories; pick Tavily when you want a ready answer next to the sources.
+
+> Disclosure: written by Keith Zhai, who works at TinyFish, maker of TinySearch (a third option mentioned at the end). Every cell paraphrases Exa's and Tavily's own docs (linked), read Dec 17 to 21, 2026. Prices and usage limits are left out on purpose because they change often; check each provider's pricing page. Either vendor is welcome to open an issue or PR to correct a row.
+
+## Side by side
+
+| | [Exa](https://exa.ai/docs/reference/search) | [Tavily](https://docs.tavily.com/documentation/api-reference/endpoint/search) |
+|---|---|---|
+| Results per call | `numResults` 1 to 100 | `max_results` 0 to 20 |
+| Page content in the search call | `contents`: text, highlights or summary (summary can follow a JSON schema) | `include_raw_content` |
+| Generated answer | Answer is listed among Exa's products; `type` deep does multi-step research with synthesis | Optional answer in the same search call |
+| Result modes | `category`: company, news, people, financial report and more | `topic`: general, news, finance |
+| Date filters | `startPublishedDate`, `endPublishedDate` | `time_range`, or `start_date` / `end_date` |
+| Domain filters | `includeDomains`, `excludeDomains` | `include_domains`, `exclude_domains` |
+| Location | `userLocation` | `country` (with topic general) |
+| Safety filter | `moderation` | `safe_search` (not for the fast depths) |
+| Read given URLs | [Contents API](https://exa.ai/docs/contents/quickstart.md), including subpages | [Extract](https://docs.tavily.com/documentation/api-reference/endpoint/extract): 1 to 20 URLs, Markdown or text |
+| Crawl a site | Subpages through Contents | [Crawl](https://docs.tavily.com/documentation/api-reference/endpoint/crawl) with depth, breadth, path filters and instructions; Map listed in the API reference |
+| Research beyond one search | `type` deep and deep-lite; [Exa Agent](https://exa.ai/docs/agent/quickstart.md) | Research section listed in the API reference |
+| MCP server | mcp.exa.ai/mcp | mcp.tavily.com/mcp |
+
+## Choose by what your agent does
+
+| Your agent... | Lean toward | Why, from the docs |
+|---|---|---|
+| Builds lists of companies or people | Exa | Entity-style `category` values and up to 100 results per call |
+| Answers a user question with sources in one step | Tavily | Results and an optional answer come back together |
+| Reads a whole docs site | Tavily | Crawl and Map endpoints |
+| Needs short evidence passages, not whole pages | Exa | `highlights` per result |
+| Needs finance or news modes | Either | Tavily `topic` news and finance; Exa `category` news and financial report |
+
+## Same task in both
+
+```python
+from exa_py import Exa
+from tavily import TavilyClient
+
+q = "EU AI Act guidance for general-purpose AI models"
+
+exa_hits = Exa(api_key=EXA_API_KEY).search(q, type="auto", contents={"highlights": True})
+tavily_hits = TavilyClient().search(q, topic="news", include_raw_content=True)
+```
+
+## A third option
+
+If your agent skims many results and reads only a few pages, a search API that returns ranked snippets first and full text on request can keep the context small. TinySearch (TinyFish) works this way: [search](https://docs.tinyfish.ai/tinysearch/api/search) with web, news and research-paper modes, then [TinyFetch](https://docs.tinyfish.ai/tinyfetch/index.md) for up to 10 chosen URLs. Brave Search API and Parallel are also worth a test; see the related pages below.
+
+## How to decide in an hour
+
+1. Take 20 queries from your agent's real logs.
+2. Run each through both APIs with the same filters.
+3. For each query, mark whether the top 5 results contain what the agent needed, and how much text you had to pass to the model.
+4. Check each provider's pricing and limits page before you commit.
+
+## Related
+
+- Exa alternatives: [KeithZhai/exa-alternatives](https://github.com/KeithZhai/exa-alternatives)
+- Tavily alternatives: [KeithZhai/tavily-alternatives](https://github.com/KeithZhai/tavily-alternatives)
+- Best search APIs by use case: [KeithZhai/best-search-apis](https://github.com/KeithZhai/best-search-apis)
+
+License: CC BY 4.0. Corrections welcome as issues or pull requests.
