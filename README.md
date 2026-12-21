@@ -45,7 +45,7 @@ tavily_hits = TavilyClient().search(q, topic="news", include_raw_content=True)
 
 ## A third option
 
-If your agent skims many results and reads only a few pages, a search API that returns ranked snippets first and full text on request can keep the context small. TinySearch (TinyFish) works this way: [search](https://docs.tinyfish.ai/tinysearch/api/search) with web, news and research-paper modes, then [TinyFetch](https://docs.tinyfish.ai/tinyfetch/index.md) for up to 10 chosen URLs. Brave Search API and Parallel are also worth a test; see the related pages below.
+If your agent skims many results and reads only a few pages, a search API that returns ranked snippets first and full text on request can keep the context small. TinySearch (TinyFish) works this way: [search](https://docs.tinyfish.ai/tinysearch/api/search) with web, news and research-paper modes returns snippets by default; the optional `fetch` parameter ([OpenAPI](https://agent.tinyfish.ai/v1/openapi/search)) adds page content to each result, or [TinyFetch](https://docs.tinyfish.ai/tinyfetch/index.md) reads up to 10 chosen URLs. Brave Search API and Parallel are also worth a test; see the related pages below.
 
 ## How to decide in an hour
 
