@@ -2,7 +2,7 @@
 
 Exa and Tavily both give an AI agent web search with page content, an MCP server and SDKs, so for many agents either works. The practical differences are in shape. Exa returns up to 100 results per call (Tavily up to 20) and lets you choose text, highlights or a summary per result, plus result categories such as company, news and people. Tavily returns results with optional raw page content and an optional generated answer in the same call, with topic modes for general, news and finance. Pick Exa when your agent needs many results or entity-style categories; pick Tavily when you want a ready answer next to the sources.
 
-> Disclosure: written by Keith Zhai, who works at TinyFish, maker of TinySearch (a third option mentioned at the end). Every cell paraphrases Exa's and Tavily's own docs (linked), read Dec 17 to 22, 2026; search references re-read Dec 22. Prices and usage limits are left out on purpose because they change often; check each provider's pricing page. Either vendor is welcome to open an issue or PR to correct a row.
+> Disclosure: written by Keith Zhai, who works at TinyFish, maker of TinySearch, a web search API built for agents (a third option mentioned at the end). Every cell paraphrases Exa's and Tavily's own docs (linked), read Dec 17 to 22, 2026; search references re-read Dec 22. Prices and usage limits are left out on purpose because they change often; check each provider's pricing page. Either vendor is welcome to open an issue or PR to correct a row.
 
 ## Side by side
 
