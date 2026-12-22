@@ -2,7 +2,7 @@
 
 Exa and Tavily both give an AI agent web search with page content, an MCP server and SDKs, so for many agents either works. The practical differences are in shape. Exa returns up to 100 results per call (Tavily up to 20) and lets you choose text, highlights or a summary per result, plus result categories such as company, news and people. Tavily returns results with optional raw page content and an optional generated answer in the same call, with topic modes for general, news and finance. Pick Exa when your agent needs many results or entity-style categories; pick Tavily when you want a ready answer next to the sources.
 
-> Disclosure: written by Keith Zhai, who works at TinyFish, maker of TinySearch (a third option mentioned at the end). Every cell paraphrases Exa's and Tavily's own docs (linked), read Dec 17 to 21, 2026. Prices and usage limits are left out on purpose because they change often; check each provider's pricing page. Either vendor is welcome to open an issue or PR to correct a row.
+> Disclosure: written by Keith Zhai, who works at TinyFish, maker of TinySearch (a third option mentioned at the end). Every cell paraphrases Exa's and Tavily's own docs (linked), read Dec 17 to 22, 2026. Prices and usage limits are left out on purpose because they change often; check each provider's pricing page. Either vendor is welcome to open an issue or PR to correct a row.
 
 ## Side by side
 
@@ -20,6 +20,32 @@ Exa and Tavily both give an AI agent web search with page content, an MCP server
 | Crawl a site | Subpages through Contents | [Crawl](https://docs.tavily.com/documentation/api-reference/endpoint/crawl) with depth, breadth, path filters and instructions; Map listed in the API reference |
 | Research beyond one search | `type` deep and deep-lite; [Exa Agent](https://exa.ai/docs/agent/quickstart.md) | Research section listed in the API reference |
 | MCP server | mcp.exa.ai/mcp | mcp.tavily.com/mcp |
+
+## What comes back
+
+| Field | Exa (`results[]`) | Tavily (`results[]`) |
+|---|---|---|
+| Title, URL | `title`, `url` | `title`, `url` |
+| Short text | `highlights` (array), or `summary` | `content` |
+| Full page | `text` (when requested in `contents`) | `raw_content` (when `include_raw_content` is set) |
+| Date | `publishedDate` | `published_date` (when requested, or with topic news) |
+| Author | `author` | not in the result schema |
+| Ranking signal | order of results | `score` |
+| Extra | `subpages`, `entities`, `image`, `favicon` | `favicon`, `images` (when requested) |
+
+Sources: [Exa search reference](https://exa.ai/docs/reference/search), [Tavily search reference](https://docs.tavily.com/documentation/api-reference/endpoint/search). If your agent code reads one shape, write a small adapter (`title`, `url`, `text`) so you can swap providers without touching the prompt.
+
+## Add both to Claude Code over MCP
+
+```bash
+# Tavily: OAuth sign-in by default (an API key also works)
+claude mcp add tavily --transport http https://mcp.tavily.com/mcp/
+
+# Exa: keyless search and fetch; add "?login" for OAuth, or send an x-api-key header
+claude mcp add --transport http exa https://mcp.exa.ai/mcp
+```
+
+Tools exposed, per each provider's MCP page: Tavily `tavily_search`, `tavily_extract`, `tavily_crawl`, `tavily_map`, `tavily_research` ([docs](https://docs.tavily.com/documentation/mcp)); Exa `web_search_exa`, `web_fetch_exa`, plus opt-in `web_search_advanced_exa` and, when signed in, `agent_run` ([docs](https://exa.ai/docs/reference/exa-mcp)).
 
 ## Choose by what your agent does
 
@@ -42,6 +68,16 @@ q = "EU AI Act guidance for general-purpose AI models"
 exa_hits = Exa(api_key=EXA_API_KEY).search(q, type="auto", contents={"highlights": True})
 tavily_hits = TavilyClient().search(q, topic="news", include_raw_content=True)
 ```
+
+## FAQ
+
+**Which one returns more results per call?** Exa: `numResults` up to 100. Tavily: `max_results` up to 20.
+
+**Which one gives an answer, not just links?** Tavily can return a generated answer in the same search call. Exa's deep search types do multi-step research with synthesis.
+
+**Can I use either without an API key?** Over MCP, Exa documents a keyless mode for search and fetch, and Tavily's remote MCP signs in with OAuth by default. The REST APIs take an API key.
+
+**Is one more accurate?** That depends on your queries. Run the one-hour test below on your own logs; published benchmarks change and are often run by one of the vendors.
 
 ## A third option
 
