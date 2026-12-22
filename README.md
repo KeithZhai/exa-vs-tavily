@@ -2,19 +2,20 @@
 
 Exa and Tavily both give an AI agent web search with page content, an MCP server and SDKs, so for many agents either works. The practical differences are in shape. Exa returns up to 100 results per call (Tavily up to 20) and lets you choose text, highlights or a summary per result, plus result categories such as company, news and people. Tavily returns results with optional raw page content and an optional generated answer in the same call, with topic modes for general, news and finance. Pick Exa when your agent needs many results or entity-style categories; pick Tavily when you want a ready answer next to the sources.
 
-> Disclosure: written by Keith Zhai, who works at TinyFish, maker of TinySearch (a third option mentioned at the end). Every cell paraphrases Exa's and Tavily's own docs (linked), read Dec 17 to 22, 2026. Prices and usage limits are left out on purpose because they change often; check each provider's pricing page. Either vendor is welcome to open an issue or PR to correct a row.
+> Disclosure: written by Keith Zhai, who works at TinyFish, maker of TinySearch (a third option mentioned at the end). Every cell paraphrases Exa's and Tavily's own docs (linked), read Dec 17 to 22, 2026; search references re-read Dec 22. Prices and usage limits are left out on purpose because they change often; check each provider's pricing page. Either vendor is welcome to open an issue or PR to correct a row.
 
 ## Side by side
 
 | | [Exa](https://exa.ai/docs/reference/search) | [Tavily](https://docs.tavily.com/documentation/api-reference/endpoint/search) |
 |---|---|---|
 | Results per call | `numResults` 1 to 100 | `max_results` 0 to 20 |
+| Search mode | `type`: auto (default), lite, deep-lite, deep | `search_depth`: basic (default), advanced, fast, ultra-fast |
 | Page content in the search call | `contents`: text, highlights or summary (summary can follow a JSON schema) | `include_raw_content` |
 | Generated answer | Answer is listed among Exa's products; `type` deep does multi-step research with synthesis | Optional answer in the same search call |
 | Result modes | `category`: company, news, people, financial report and more | `topic`: general, news, finance |
 | Date filters | `startPublishedDate`, `endPublishedDate` | `time_range`, or `start_date` / `end_date` |
-| Domain filters | `includeDomains`, `excludeDomains` | `include_domains`, `exclude_domains` |
-| Location | `userLocation` | `country` (with topic general) |
+| Domain filters | `includeDomains`, `excludeDomains` (hostnames, path prefixes or wildcard subdomains) | `include_domains`, `exclude_domains`; `include_domains_mode` restrict (default) or prefer |
+| Location | `userLocation`: a country code, or an object with country and optional coordinates | `country` (with topic general; boosts matching results rather than filtering) |
 | Safety filter | `moderation` | `safe_search` (not for the fast depths) |
 | Read given URLs | [Contents API](https://exa.ai/docs/contents/quickstart.md), including subpages | [Extract](https://docs.tavily.com/documentation/api-reference/endpoint/extract): 1 to 20 URLs, Markdown or text |
 | Crawl a site | Subpages through Contents | [Crawl](https://docs.tavily.com/documentation/api-reference/endpoint/crawl) with depth, breadth, path filters and instructions; Map listed in the API reference |
@@ -31,7 +32,7 @@ Exa and Tavily both give an AI agent web search with page content, an MCP server
 | Date | `publishedDate` | `published_date` (when requested, or with topic news) |
 | Author | `author` | not in the result schema |
 | Ranking signal | order of results | `score` |
-| Extra | `subpages`, `entities`, `image`, `favicon` | `favicon`, `images` (when requested) |
+| Extra | `subpages`, `entities`, `image`, `favicon`; `extras` (links, image links, code blocks) when requested | `favicon`, `images` (when requested) |
 
 Sources: [Exa search reference](https://exa.ai/docs/reference/search), [Tavily search reference](https://docs.tavily.com/documentation/api-reference/endpoint/search). If your agent code reads one shape, write a small adapter (`title`, `url`, `text`) so you can swap providers without touching the prompt.
 
