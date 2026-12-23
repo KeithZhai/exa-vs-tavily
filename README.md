@@ -12,7 +12,7 @@ Exa and Tavily both give an AI agent web search with page content, an MCP server
 | Search mode | `type`: auto (default), lite, deep-lite, deep | `search_depth`: basic (default), advanced, fast, ultra-fast |
 | Page content in the search call | `contents`: text, highlights or summary (summary can follow a JSON schema) | `include_raw_content` |
 | Generated answer | Answer is listed among Exa's products; `type` deep does multi-step research with synthesis | Optional answer in the same search call |
-| Result modes | `category`: company, news, people, financial report and more | `topic`: general, news, finance |
+| Result modes | `category` (company, news, people, financial report and more) is marked legacy: the docs say to describe the kind of page in the query instead | `topic`: general, news, finance |
 | Date filters | `startPublishedDate`, `endPublishedDate` | `time_range`, or `start_date` / `end_date` |
 | Domain filters | `includeDomains`, `excludeDomains` (hostnames, path prefixes or wildcard subdomains) | `include_domains`, `exclude_domains`; `include_domains_mode` restrict (default) or prefer |
 | Location | `userLocation`: a country code, or an object with country and optional coordinates | `country` (with topic general; boosts matching results rather than filtering) |
@@ -52,11 +52,11 @@ Tools exposed, per each provider's MCP page: Tavily `tavily_search`, `tavily_ext
 
 | Your agent... | Lean toward | Why, from the docs |
 |---|---|---|
-| Builds lists of companies or people | Exa | Entity-style `category` values and up to 100 results per call |
+| Builds lists of companies or people | Exa | Up to 100 results per call; the docs now suggest naming the kind of page in the query (the `category` filter is marked legacy) |
 | Answers a user question with sources in one step | Tavily | Results and an optional answer come back together |
 | Reads a whole docs site | Tavily | Crawl and Map endpoints |
 | Needs short evidence passages, not whole pages | Exa | `highlights` per result |
-| Needs finance or news modes | Either | Tavily `topic` news and finance; Exa `category` news and financial report |
+| Needs finance or news modes | Tavily | `topic` news and finance; Exa's `category` filter still exists but is marked legacy |
 
 ## Same task in both
 
